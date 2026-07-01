@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::io::Result;
-use std::{env, fs};
+use std::{env, fs, process};
 
 fn word_count(text: &str) -> HashMap<String, u32> {
     let mut counts = HashMap::new();
@@ -11,7 +11,10 @@ fn word_count(text: &str) -> HashMap<String, u32> {
 }
 
 fn main() -> Result<()> {
-    let filename = env::args().nth(1).unwrap();
+    let Some(filename) = env::args().nth(1) else {
+        eprintln!("Usage: word_count <filename>");
+        process::exit(1);
+    };
     let contents = fs::read_to_string(filename)?;
     let counts = word_count(&contents);
     let mut pairs: Vec<_> = counts.into_iter().collect();
