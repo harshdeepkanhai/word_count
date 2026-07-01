@@ -18,8 +18,13 @@ fn main() -> Result<()> {
     let contents = fs::read_to_string(filename)?;
     let counts = word_count(&contents);
     let mut pairs: Vec<_> = counts.into_iter().collect();
-    pairs.sort_unstable_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-    for (word, count) in pairs.iter().take(10) {
+    let k = pairs.len().min(10);
+    if k > 0 {
+        let cmp = |a: &(&str, u32), b: &(&str, u32)| b.1.cmp(&a.1).then(a.0.cmp(&b.0));
+        pairs.select_nth_unstable_by(k - 1, cmp);
+        pairs[..k].sort_unstable_by(cmp);
+    }
+    for (word, count) in &pairs[..k] {
         println!("{}: {}", word, count)
     }
     Ok(())
